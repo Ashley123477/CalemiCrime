@@ -1,7 +1,7 @@
 {
   "parent": "calemicrime:block/road_line_base",
   "textures": {
-    "particle": "calemicrime:blocks/road_line_7",
-    "texture": "calemicrime:blocks/road_line_7"
+    "particle": "calemicrime:block/road_line_7",
+    "texture": "calemicrime:block/road_line_7"
   }
 }

@@ -13,14 +13,14 @@ public class ItemKetamine extends ItemDrug {
 
     @Override
     public int getDuration() {
-        return CCConfig.drugs.ketamineEffectDuration.get() * 20;
+        return DrugTiming.secondsToTicks(CCConfig.drugs.ketamineEffectDuration.get());
     }
 
     @Override
-    public List<MobEffectInstance> getEffects(int additiveDuration) {
+    public List<MobEffectInstance> getEffects(DrugUseContext context) {
         List<MobEffectInstance> effects = new ArrayList<>();
-        effects.add(new MobEffectInstance(InitMobEffects.KETAMINE_HIGH.get(), getDuration() + additiveDuration));
-        effects.add(new MobEffectInstance(MobEffects.NIGHT_VISION,  getDuration() + additiveDuration));
+        effects.add(new MobEffectInstance(InitMobEffects.KETAMINE_HIGH, DrugTiming.addTicks(getDuration(), context.additiveDuration())));
+        effects.add(new MobEffectInstance(MobEffects.NIGHT_VISION, DrugTiming.addTicks(getDuration(), context.additiveDuration())));
         return effects;
     }
 

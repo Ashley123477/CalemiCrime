@@ -1,7 +1,7 @@
 {
   "parent": "calemicrime:block/road_line_slope_base",
   "textures": {
-    "particle": "calemicrime:blocks/road_line_1_mirror",
-    "0": "calemicrime:blocks/road_line_1_mirror"
+    "particle": "calemicrime:block/road_line_1_mirror",
+    "0": "calemicrime:block/road_line_1_mirror"
   }
 }

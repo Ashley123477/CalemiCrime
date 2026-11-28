@@ -1,0 +1,7 @@
+{
+  "type": "create:crushing",
+  "ingredients": [{"item": "calemicrime:kush"}],
+  "results": [{"id": "crimeadditions:ground_up_kush", "count": 1}],
+  "processing_time": 200,
+  "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "crimeadditions"}]
+}

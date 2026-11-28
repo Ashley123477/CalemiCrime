@@ -1,7 +1,0 @@
-{
-  "parent": "block/cube_column",
-  "textures": {
-    "end": "calemieconomy:blocks/unit_side",
-    "side": "calemicrime:blocks/rent_acceptor_side"
-  }
-}

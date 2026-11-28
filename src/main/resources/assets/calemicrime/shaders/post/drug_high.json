@@ -1,0 +1,7 @@
+{
+  "targets": ["drug_swap"],
+  "passes": [
+    {"name": "calemicrime:drug_high", "intarget": "minecraft:main", "outtarget": "drug_swap", "use_linear_filter": true},
+    {"name": "blit", "intarget": "drug_swap", "outtarget": "minecraft:main"}
+  ]
+}

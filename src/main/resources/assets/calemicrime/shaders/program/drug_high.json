@@ -1,0 +1,199 @@
+{
+  "vertex": "calemicrime:drug_high",
+  "fragment": "calemicrime:drug_high",
+  "attributes": [
+    "Position"
+  ],
+  "samplers": [
+    {
+      "name": "DiffuseSampler"
+    }
+  ],
+  "uniforms": [
+    {
+      "type": "matrix4x4",
+      "count": 16,
+      "values": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "name": "ProjMat"
+    },
+    {
+      "type": "float",
+      "count": 2,
+      "values": [
+        1,
+        1
+      ],
+      "name": "OutSize"
+    },
+    {
+      "type": "float",
+      "count": 2,
+      "values": [
+        1,
+        1
+      ],
+      "name": "InSize"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "Strength"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "Clock"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "Motion"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "Warp"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "Blur"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "Fringe"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "Saturation"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "Exposure"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "Vignette"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "Hue"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "TintR"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "TintG"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "TintB"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "Ghost"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "Grain"
+    },
+    {
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ],
+      "name": "Speed"
+    },
+    {
+      "name": "Mode",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ]
+    },
+    {
+      "name": "Danger",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0
+      ]
+    }
+  ]
+}

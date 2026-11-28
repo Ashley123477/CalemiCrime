@@ -1,0 +1,11 @@
+{
+  "candidate_prices": true,
+  "byproduct_basis_points": 2500,
+  "defaults": { "STANDARD": 40, "SELECTED": 50, "SUPERIOR": 60, "ELITE": 75, "EXCEPTIONAL": 90 },
+  "strains": {
+    "blueberry": { "STANDARD": 40, "SELECTED": 50, "SUPERIOR": 60, "ELITE": 75, "EXCEPTIONAL": 90 },
+    "haze": { "STANDARD": 45, "SELECTED": 55, "SUPERIOR": 65, "ELITE": 80, "EXCEPTIONAL": 95 },
+    "blue_dream": { "STANDARD": 50, "SELECTED": 60, "SUPERIOR": 70, "ELITE": 85, "EXCEPTIONAL": 100 },
+    "gmo": { "STANDARD": 55, "SELECTED": 65, "SUPERIOR": 75, "ELITE": 90, "EXCEPTIONAL": 105 }
+  }
+}

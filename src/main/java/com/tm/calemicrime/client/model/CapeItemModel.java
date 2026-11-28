@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class CapeItemModel extends Model {
 
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(CCReference.MOD_ID, "cape"), "item");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(CCReference.MOD_ID, "cape"), "item");
     private final ModelPart cape;
 
     public CapeItemModel(ModelPart root) {
@@ -31,7 +31,7 @@ public class CapeItemModel extends Model {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        cape.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int packedColor) {
+        cape.render(poseStack, vertexConsumer, packedLight, packedOverlay, packedColor);
     }
 }

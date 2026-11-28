@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "calemicrime:blocks/bullet_hole"
+    "layer0": "calemicrime:block/bullet_hole"
   }
 }

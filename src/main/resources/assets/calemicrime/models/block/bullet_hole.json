@@ -1,8 +1,8 @@
 {
     "ambientocclusion": false,
     "textures": {
-        "particle": "calemicrime:blocks/bullet_hole",
-        "texture": "calemicrime:blocks/bullet_hole"
+        "particle": "calemicrime:block/bullet_hole",
+        "texture": "calemicrime:block/bullet_hole"
     },
     "elements": [
         {   "from": [  0, 0.1,  0 ],

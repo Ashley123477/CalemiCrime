@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "calemicrime:items/silica_gel"
+    "layer0": "calemicrime:item/silica_gel"
   }
 }

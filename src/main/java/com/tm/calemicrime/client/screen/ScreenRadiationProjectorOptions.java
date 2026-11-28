@@ -1,18 +1,19 @@
 package com.tm.calemicrime.client.screen;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.tm.calemicore.util.screen.ScreenBase;
+import com.tm.calemicrime.api.screen.ScreenBase;
 import com.tm.calemicrime.blockentity.BlockEntityRadiationProjector;
+import com.tm.calemicrime.blockentity.RadiationProjectorAccess;
 import com.tm.calemicrime.packet.CCPacketHandler;
 import com.tm.calemicrime.packet.PacketRadiationProjector;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class ScreenRadiationProjectorOptions extends ScreenBase {
@@ -57,7 +58,7 @@ public class ScreenRadiationProjectorOptions extends ScreenBase {
     private EditBox initField (int value, int x, int y) {
 
         if (minecraft != null) {
-            EditBox editBox = new EditBox(minecraft.font, getScreenX() + x - 20, getScreenY() + y - 7, 40, 12, new TextComponent(""));
+            EditBox editBox = new EditBox(minecraft.font, getScreenX() + x - 20, getScreenY() + y - 7, 40, 12, Component.literal(""));
             addWidget(editBox);
             editBox.setMaxLength(15);
             editBox.setValue("" + value);
@@ -70,7 +71,7 @@ public class ScreenRadiationProjectorOptions extends ScreenBase {
     private EditBox initField (float value, int x, int y) {
 
         if (minecraft != null) {
-            EditBox editBox = new EditBox(minecraft.font, getScreenX() + x - 20, getScreenY() + y - 7, 40, 12, new TextComponent(""));
+            EditBox editBox = new EditBox(minecraft.font, getScreenX() + x - 20, getScreenY() + y - 7, 40, 12, Component.literal(""));
             addWidget(editBox);
             editBox.setMaxLength(15);
             editBox.setValue("" + value);
@@ -105,6 +106,10 @@ public class ScreenRadiationProjectorOptions extends ScreenBase {
         BlockPos offset = new BlockPos(offsetX, offsetY, offsetZ);
         BlockPos edge = new BlockPos(edgeX, edgeY, edgeZ);
 
+        if (!RadiationProjectorAccess.validConfiguration(radiationProjector.getBlockPos(), offset, edge, radiationStrength)) {
+            player.displayClientMessage(Component.literal("Invalid radiation region or strength"), true);
+            return;
+        }
         CCPacketHandler.INSTANCE.sendToServer(new PacketRadiationProjector("syncregion", radiationProjector.getBlockPos(), offset, edge, radiationStrength));
     }
 
@@ -128,15 +133,6 @@ public class ScreenRadiationProjectorOptions extends ScreenBase {
     public void tick() {
         super.tick();
 
-        regionOffsetXBox.tick();
-        regionOffsetYBox.tick();
-        regionOffsetZBox.tick();
-
-        regionSizeXBox.tick();
-        regionSizeYBox.tick();
-        regionSizeZBox.tick();
-
-        radiationStrengthBox.tick();
     }
 
     @Override
@@ -145,42 +141,51 @@ public class ScreenRadiationProjectorOptions extends ScreenBase {
     @Override
     protected void drawGuiForeground(PoseStack poseStack, int mouseX, int mouseY) {
 
-        regionOffsetXBox.render(poseStack, mouseX, mouseY, 0);
-        regionOffsetYBox.render(poseStack, mouseX, mouseY, 0);
-        regionOffsetZBox.render(poseStack, mouseX, mouseY, 0);
+        regionOffsetXBox.render(getGraphics(), mouseX, mouseY, 0);
+        regionOffsetYBox.render(getGraphics(), mouseX, mouseY, 0);
+        regionOffsetZBox.render(getGraphics(), mouseX, mouseY, 0);
 
-        regionSizeXBox.render(poseStack, mouseX, mouseY, 0);
-        regionSizeYBox.render(poseStack, mouseX, mouseY, 0);
-        regionSizeZBox.render(poseStack, mouseX, mouseY, 0);
+        regionSizeXBox.render(getGraphics(), mouseX, mouseY, 0);
+        regionSizeYBox.render(getGraphics(), mouseX, mouseY, 0);
+        regionSizeZBox.render(getGraphics(), mouseX, mouseY, 0);
 
-        radiationStrengthBox.render(poseStack, mouseX, mouseY, 0);
+        radiationStrengthBox.render(getGraphics(), mouseX, mouseY, 0);
 
         int editBoxYOffset = 11;
 
-        TranslatableComponent regionOffsetText = new TranslatableComponent("screen.regionprotector.txt.regionoffset");
-        minecraft.font.draw(poseStack, regionOffsetText, regionOffsetXBox.x, regionOffsetXBox.y - editBoxYOffset, 0xFFFFFF);
+        MutableComponent regionOffsetText = Component.translatable("screen.regionprotector.txt.regionoffset");
+        getGraphics().drawString(minecraft.font, regionOffsetText, regionOffsetXBox.getX(), regionOffsetXBox.getY() - editBoxYOffset, 0xFFFFFF);
 
-        TranslatableComponent regionEdgeText = new TranslatableComponent("screen.regionprotector.txt.regionsize");
-        minecraft.font.draw(poseStack, regionEdgeText, regionSizeXBox.x, regionSizeXBox.y - editBoxYOffset, 0xFFFFFF);
+        MutableComponent regionEdgeText = Component.translatable("screen.regionprotector.txt.regionsize");
+        getGraphics().drawString(minecraft.font, regionEdgeText, regionSizeXBox.getX(), regionSizeXBox.getY() - editBoxYOffset, 0xFFFFFF);
 
-        TextComponent radiationStrengthText = new TextComponent("Radiation Strength");
-        minecraft.font.draw(poseStack, radiationStrengthText, radiationStrengthBox.x, radiationStrengthBox.y - editBoxYOffset, 0xFFFFFF);
+        MutableComponent radiationStrengthText = Component.literal("Radiation Strength");
+        getGraphics().drawString(minecraft.font, radiationStrengthText, radiationStrengthBox.getX(), radiationStrengthBox.getY() - editBoxYOffset, 0xFFFFFF);
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 
-        //Escape Key
         if (keyCode == 256) {
-            minecraft.player.closeContainer();
+            onClose();
+            return true;
         }
 
-        //Enter Key
-        else if (keyCode == 257) {
+        if (keyCode == 257 || keyCode == 335) {
             confirmEditBoxes();
+            setFocused(null);
+            return true;
         }
 
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public void onClose() {
+        if (regionOffsetXBox != null) {
+            confirmEditBoxes();
+        }
+        super.onClose();
     }
 
     @Override

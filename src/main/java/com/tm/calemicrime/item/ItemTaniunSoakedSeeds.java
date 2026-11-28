@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 
-import java.util.Random;
+import net.minecraft.util.RandomSource;
 
 public class ItemTaniunSoakedSeeds extends ItemWashable {
 
@@ -21,11 +21,11 @@ public class ItemTaniunSoakedSeeds extends ItemWashable {
     }
 
     @Override
-    public boolean consumeLiquid(Random rand) {
+    public boolean consumeLiquid(RandomSource rand) {
         return false;
     }
 
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return CCConfig.drugs.taniunSoakedSeedsCrackTimeTicks.get();
     }
 }

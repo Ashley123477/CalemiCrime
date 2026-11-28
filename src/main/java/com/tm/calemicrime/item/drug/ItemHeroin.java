@@ -13,15 +13,15 @@ public class ItemHeroin extends ItemDrug {
 
     @Override
     public int getDuration() {
-        return CCConfig.drugs.heroinEffectDuration.get() * 20;
+        return DrugTiming.secondsToTicks(CCConfig.drugs.heroinEffectDuration.get());
     }
 
     @Override
-    public List<MobEffectInstance> getEffects(int additiveDuration) {
+    public List<MobEffectInstance> getEffects(DrugUseContext context) {
         List<MobEffectInstance> effects = new ArrayList<>();
-        effects.add(new MobEffectInstance(InitMobEffects.HEROIN_HIGH.get(), getDuration() + additiveDuration));
-        effects.add(new MobEffectInstance(MobEffects.SLOW_FALLING,  getDuration() + additiveDuration));
-        effects.add(new MobEffectInstance(MobEffects.JUMP,  getDuration() + additiveDuration));
+        effects.add(new MobEffectInstance(InitMobEffects.HEROIN_HIGH, DrugTiming.addTicks(getDuration(), context.additiveDuration())));
+        effects.add(new MobEffectInstance(MobEffects.SLOW_FALLING, DrugTiming.addTicks(getDuration(), context.additiveDuration())));
+        effects.add(new MobEffectInstance(MobEffects.JUMP, DrugTiming.addTicks(getDuration(), context.additiveDuration())));
         return effects;
     }
 

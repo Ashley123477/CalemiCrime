@@ -14,20 +14,20 @@ public class ItemBlackTarHeroin extends ItemDrug {
 
     @Override
     public int getDuration() {
-        return CCConfig.drugs.blackTarHeroinEffectDuration.get() * 20;
+        return DrugTiming.secondsToTicks(CCConfig.drugs.blackTarHeroinEffectDuration.get());
     }
 
     @Override
-    public List<MobEffectInstance> getEffects(int additiveDuration) {
+    public List<MobEffectInstance> getEffects(DrugUseContext context) {
         List<MobEffectInstance> effects = new ArrayList<>();
-        effects.add(new MobEffectInstance(InitMobEffects.BLACK_TAR_HEROIN_HIGH.get(), getDuration() + additiveDuration));
-        effects.add(new MobEffectInstance(MobEffects.DAMAGE_BOOST,  getDuration() + additiveDuration, 1));
-        effects.add(new MobEffectInstance(MobEffects.HEALTH_BOOST,  getDuration() + additiveDuration, 1));
+        effects.add(new MobEffectInstance(InitMobEffects.BLACK_TAR_HEROIN_HIGH, DrugTiming.addTicks(getDuration(), context.additiveDuration())));
+        effects.add(new MobEffectInstance(MobEffects.DAMAGE_BOOST, DrugTiming.addTicks(getDuration(), context.additiveDuration()), 1));
+        effects.add(new MobEffectInstance(MobEffects.HEALTH_BOOST, DrugTiming.addTicks(getDuration(), context.additiveDuration()), 1));
         return effects;
     }
 
     @Override
     public void onExpired(Player player) {
-        player.hurt(CalemiCrime.BLACK_TAR_EXPIRE, Integer.MAX_VALUE);
+        player.hurt(CalemiCrime.damageSource(player.level(), CalemiCrime.BLACK_TAR_EXPIRE), Integer.MAX_VALUE);
     }
 }

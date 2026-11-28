@@ -1,22 +1,21 @@
 package com.tm.calemicrime.event;
 
-import com.tm.calemicore.util.helper.LogHelper;
+import com.tm.calemicrime.api.helper.LogHelper;
 import com.tm.calemicrime.init.InitFluids;
 import com.tm.calemicrime.item.ItemToxic;
 import com.tm.calemicrime.main.CCReference;
 import com.tm.calemicrime.main.CalemiCrime;
 import com.tm.calemicrime.util.HazardHelper;
-import com.tm.calemicrime.util.RegionHelper;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fluids.FluidStack;
-import slimeknights.tconstruct.smeltery.item.TankItem;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
 
 public class ToxicItemEvents {
 
@@ -24,8 +23,8 @@ public class ToxicItemEvents {
     public void onToxicLore(ItemTooltipEvent event) {
 
         if (isToxicItem(event.getItemStack())) {
-            event.getToolTip().add(new TextComponent(ChatFormatting.GREEN + "TOXIC"));
-            event.getToolTip().add(new TextComponent(ChatFormatting.DARK_GRAY + "" + ChatFormatting.ITALIC + "Holding this item without full set of Hazmat gear will poison you!"));
+            event.getToolTip().add(Component.literal(ChatFormatting.GREEN + "TOXIC"));
+            event.getToolTip().add(Component.literal(ChatFormatting.DARK_GRAY + "" + ChatFormatting.ITALIC + "Holding this item without full set of Hazmat gear will poison you!"));
         }
     }
 
@@ -35,24 +34,20 @@ public class ToxicItemEvents {
             return true;
         }
 
-        else if (stack.getItem() instanceof BucketItem bucket) {
-            return bucket.getFluid() == InitFluids.METHYLAMINE.get() || bucket.getFluid() == InitFluids.ERGOTAMINE.get();
-        }
-
-        FluidStack fluid = TankItem.getFluidTank(stack).getFluid();
-        return fluid.getFluid() == InitFluids.METHYLAMINE.get() || fluid.getFluid() == InitFluids.ERGOTAMINE.get();
+        return FluidUtil.getFluidContained(stack)
+                .map(fluid -> fluid.getFluid() == InitFluids.METHYLAMINE.get() || fluid.getFluid() == InitFluids.ERGOTAMINE.get())
+                .orElse(false);
     }
 
     @SubscribeEvent
-    public void onPlayerHoldingToxicItem(LivingEvent.LivingUpdateEvent event) {
+    public void onPlayerHoldingToxicItem(EntityTickEvent.Post event) {
 
-        if (!(event.getEntityLiving() instanceof Player player)) {
+        if (!(event.getEntity() instanceof Player player)) {
             return;
         }
 
-        if (event.getEntityLiving().getLevel().getGameTime() % 20 == 0) {
+        if (player.level().getGameTime() % 20 == 0) {
 
-            LogHelper.log(CCReference.MOD_NAME, RegionHelper.allProfiles);
 
             for (int slot = 0; slot < 41; slot++) {
 
@@ -62,7 +57,7 @@ public class ToxicItemEvents {
 
                 if (isToxicItem(stack) && protection < 1) {
 
-                    player.hurt(CalemiCrime.RADIATION, 1 - (1 * protection));
+                    player.hurt(CalemiCrime.damageSource(player.level(), CalemiCrime.RADIATION), 1 - protection);
                     return;
                 }
             }

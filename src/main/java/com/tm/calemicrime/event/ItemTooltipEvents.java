@@ -1,70 +1,49 @@
 package com.tm.calemicrime.event;
 
-import com.google.common.collect.Lists;
-import com.mojang.datafixers.util.Pair;
-import com.tm.calemicrime.file.DryingRackRecipesFile;
 import com.tm.calemicrime.init.InitItems;
 import com.tm.calemicrime.item.drug.IItemDrug;
-import com.wildcard.buddycards.item.BuddycardItem;
+import com.tm.calemicrime.item.drug.DrugUseContext;
+import com.tm.calemicrime.main.CCReference;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-import java.util.List;
-import java.util.Map;
-
+@EventBusSubscriber(modid = CCReference.MOD_ID, value = Dist.CLIENT)
 public class ItemTooltipEvents {
 
     @SubscribeEvent
     @OnlyIn(Dist.CLIENT)
-    public void onInformationEvent(ItemTooltipEvent event) {
+    public static void onInformationEvent(ItemTooltipEvent event) {
 
         Item item = event.getItemStack().getItem();
 
         if (item instanceof IItemDrug drug) {
+            java.util.List<MobEffectInstance> effects = drug.getEffects(DrugUseContext.preview(event.getItemStack()));
+            if (effects.size() > 1) {
 
-            if (drug.getEffects(0).size() > 1) {
+                event.getToolTip().add(Component.literal(ChatFormatting.GRAY + "When consumed:"));
 
-                event.getToolTip().add(new TextComponent(ChatFormatting.GRAY + "When consumed:"));
+                for (int i = 1; i < effects.size(); i++){
 
-                List<Pair<Attribute, AttributeModifier>> list1 = Lists.newArrayList();
+                    MobEffectInstance effectInstance = effects.get(i);
 
-                for (int i = 1; i < drug.getEffects(0).size(); i++){
-
-                    MobEffectInstance effectInstance = drug.getEffects(0).get(i);
-
-                    MutableComponent mutablecomponent = new TranslatableComponent(effectInstance.getDescriptionId());
-                    MobEffect mobeffect = effectInstance.getEffect();
-                    Map<Attribute, AttributeModifier> map = mobeffect.getAttributeModifiers();
-
-                    if (!map.isEmpty()) {
-
-                        for(Map.Entry<Attribute, AttributeModifier> entry : map.entrySet()) {
-                            AttributeModifier attributemodifier = entry.getValue();
-                            AttributeModifier attributemodifier1 = new AttributeModifier(attributemodifier.getName(), mobeffect.getAttributeModifierValue(effectInstance.getAmplifier(), attributemodifier), attributemodifier.getOperation());
-                            list1.add(new Pair<>(entry.getKey(), attributemodifier1));
-                        }
-                    }
-
+                    MutableComponent mutablecomponent = Component.translatable(effectInstance.getDescriptionId());
+                    MobEffect mobeffect = effectInstance.getEffect().value();
                     if (effectInstance.getAmplifier() > 0) {
-                        mutablecomponent = new TranslatableComponent("potion.withAmplifier", mutablecomponent, new TranslatableComponent("potion.potency." + effectInstance.getAmplifier()));
+                        mutablecomponent = Component.translatable("potion.withAmplifier", mutablecomponent, Component.translatable("potion.potency." + effectInstance.getAmplifier()));
                     }
 
                     if (effectInstance.getDuration() > 20) {
-                        mutablecomponent = new TranslatableComponent("potion.withDuration", mutablecomponent, MobEffectUtil.formatDuration(effectInstance, 1));
+                        mutablecomponent = Component.translatable("potion.withDuration", mutablecomponent, MobEffectUtil.formatDuration(effectInstance, 1, 20));
                     }
 
                     event.getToolTip().add(mutablecomponent.withStyle(mobeffect.getCategory().getTooltipFormatting()));
@@ -72,46 +51,21 @@ public class ItemTooltipEvents {
             }
         }
 
-        for (DryingRackRecipesFile.DryingRackRecipe recipe : DryingRackRecipesFile.list) {
-
-            if (item == recipe.getResult().getItem()) {
-                event.getToolTip().add(new TextComponent(ChatFormatting.GRAY + "Obtained by drying " + highlight(recipe.getIngredient().getHoverName().getString()) + " on a " + highlight("Drying Rack")));
-            }
-        }
-
         if (item == InitItems.CANNABIS_LEAF.get()) {
-            event.getToolTip().add(new TextComponent(ChatFormatting.GRAY + "Obtained by harvesting " + highlight("Cannabis Plant")));
-            event.getToolTip().add(new TextComponent(ChatFormatting.GRAY + "Hold "  + highlight("Shears") + " & Use on " + highlight("Cannabis Plant")));
+            event.getToolTip().add(Component.literal(ChatFormatting.GRAY + "Obtained by harvesting " + highlight("Cannabis Plant")));
+            event.getToolTip().add(Component.literal(ChatFormatting.GRAY + "Hold "  + highlight("Shears") + " & Use on " + highlight("Cannabis Plant")));
         }
 
         else if (item == InitItems.COCA_LEAF.get()) {
-            event.getToolTip().add(new TextComponent(ChatFormatting.GRAY + "Obtained by harvesting " + highlight("Coca Plant")));
-            event.getToolTip().add(new TextComponent(ChatFormatting.GRAY + "Hold " + highlight("Shears") + " & Use on " + highlight("Coca Plant")));
+            event.getToolTip().add(Component.literal(ChatFormatting.GRAY + "Obtained by harvesting " + highlight("Coca Plant")));
+            event.getToolTip().add(Component.literal(ChatFormatting.GRAY + "Hold " + highlight("Shears") + " & Use on " + highlight("Coca Plant")));
         }
 
         else if (item == InitItems.CRACKED_TANIUN.get()) {
-            event.getToolTip().add(new TextComponent(ChatFormatting.GRAY + "Obtained by cracking " + highlight("Taniun Soaked Seeds") +" in " + highlight("Lava")));
-            event.getToolTip().add(new TextComponent(ChatFormatting.GRAY + "Hold " + highlight("Taniun Soaked Seeds") + " & Hold Use on " + highlight("Lava")));
+            event.getToolTip().add(Component.literal(ChatFormatting.GRAY + "Obtained by cracking " + highlight("Taniun Soaked Seeds") +" in " + highlight("Lava")));
+            event.getToolTip().add(Component.literal(ChatFormatting.GRAY + "Hold " + highlight("Taniun Soaked Seeds") + " & Hold Use on " + highlight("Lava")));
         }
 
-        if (item instanceof BuddycardItem card) {
-
-            if (card.getSet() == InitItems.CRIME_SET) {
-
-                event.getToolTip().remove(1);
-
-                if (Screen.hasShiftDown()) {
-
-                    if (card.getCardNumber() == 1) addCardLore(event.getToolTip(), "Taniun L O R E");
-                }
-
-                else event.getToolTip().add(new TextComponent(ChatFormatting.GRAY + "Hold " + highlight("[SHIFT]") + ChatFormatting.GRAY + " to show card lore."));
-            }
-        }
-    }
-
-    private static void addCardLore(List<Component> tooltip, String lore) {
-        tooltip.add(new TextComponent(lore));
     }
 
     private static String highlight(String value) {

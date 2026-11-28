@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "calemicrime:items/cannabis_seeds"
+    "layer0": "calemicrime:item/cannabis_seeds"
   }
 }

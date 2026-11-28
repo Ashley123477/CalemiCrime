@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "calemicrime:block/cannabis_tinted_crop",
   "textures": {
-    "crop": "calemicrime:blocks/cannabis_premature"
+    "crop": "calemicrime:block/cannabis_premature"
   }
 }

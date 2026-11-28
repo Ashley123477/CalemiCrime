@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "calemicrime:items/p2p_meth"
+    "layer0": "calemicrime:item/p2p_meth"
   }
 }

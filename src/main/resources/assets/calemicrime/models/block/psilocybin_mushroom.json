@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cross",
   "textures": {
-    "cross": "calemicrime:blocks/psilocybin_mushroom"
+    "cross": "calemicrime:block/psilocybin_mushroom"
   }
 }

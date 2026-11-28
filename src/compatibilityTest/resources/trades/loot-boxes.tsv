@@ -1,0 +1,6 @@
+buy_lootbox_cosmetic	calemicrime:loot_box{Pool:"cosmetic"}	{Pool:"cosmetic"}
+buy_lootbox_cape	calemicrime:loot_box{Pool:"cape"}	{Pool:"cape"}
+buy_lootbox_hat	calemicrime:loot_box{Pool:"hat"}	{Pool:"hat"}
+buy_lootbox_plane	calemicrime:loot_box{Pool:"plane"}	{Pool:"plane"}
+buy_lootbox_large_plane	calemicrime:loot_box{Pool:"large_plane"}	{Pool:"large_plane"}
+buy_lootbox_helicopter	calemicrime:loot_box{Pool:"helicopter"}	{Pool:"helicopter"}

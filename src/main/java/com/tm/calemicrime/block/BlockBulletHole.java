@@ -1,5 +1,6 @@
 package com.tm.calemicrime.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -8,7 +9,6 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -23,8 +23,13 @@ public class BlockBulletHole extends DirectionalBlock {
     protected static final VoxelShape WEST_AABB = Block.box(15.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
 
     public BlockBulletHole() {
-        super(BlockBehaviour.Properties.of(Material.STONE).instabreak().sound(SoundType.STONE).noOcclusion().noCollission());
+        super(BlockBehaviour.Properties.of().instabreak().sound(SoundType.STONE).noOcclusion().noCollission());
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP));
+    }
+
+    @Override
+    protected MapCodec<? extends DirectionalBlock> codec() {
+        return null;
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext context) {

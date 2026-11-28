@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "calemicrime:items/sweetened_acacia_extract_bucket"
+    "layer0": "calemicrime:item/sweetened_acacia_extract_bucket"
   }
 }

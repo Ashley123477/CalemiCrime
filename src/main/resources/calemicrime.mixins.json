@@ -2,25 +2,29 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.tm.calemicrime.mixin",
-  "compatibilityLevel": "JAVA_17",
-  "refmap": "calemicrime.refmap.json",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
-	"CarMoveMixin",
-	"CarNBTMixin",
-	"CarStepMixin",
-	"CorpseNBTMixin",
-	"CurvedTrackBreakDestroyMixin",
-	"DeployerBlockEntityMixin",
-	"DeployerItemHandlerMixin",
-	"EnchantmentsMixin",
-	"NPCMoveMixin",
-	"PlaneNBTMixin"
+    "CorpseLifetimeMixin",
+    "ServerConfigMigrationMixin",
+    "CannabisCrushingMixin",
+    "CannabisBagRecipeMixin",
+    "CurvedTrackBreakDestroyMixin",
+    "DeployerBlockEntityMixin",
+    "DeployerItemHandlerMixin",
+    "ftbquests.IndividualBaseQuestFileMixin",
+    "ftbquests.IndividualServerQuestFileMixin",
+    "ftbquests.IndividualTeamDataMixin",
+    "ftbquests.IndividualInventoryListenerMixin",
+    "ftbquests.IndividualStageRewardMixin",
+    "ftbquests.IndividualTaskScreenMixin"
   ],
   "client": [
-	"CapeLayerMixin",
-	"client.PlayerModelMixin"
+    "client.DrugGameRendererMixin",
+    "CapeLayerMixin",
+    "client.PlayerModelMixin",
+    "client.IndividualClientQuestFileMixin"
   ],
   "injectors": {
-	"defaultRequire": 1
+    "defaultRequire": 1
   }
 }

@@ -1,0 +1,26 @@
+package com.tm.calemicrime.api.screen.widget;
+
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.network.chat.Component;
+
+import javax.annotation.Nullable;
+
+public class SmoothButton extends Button {
+
+    public int x;
+    public int y;
+
+    public SmoothButton(int x, int y, int width, String translationKey, OnPress onPress) {
+        super(x, y, width, 20, Component.translatable(translationKey), onPress, DEFAULT_NARRATION);
+        this.x = x;
+        this.y = y;
+    }
+
+    public SmoothButton(int x, int y, int width, Component message, @Nullable Tooltip tooltip, OnPress onPress) {
+        super(x, y, width, 20, message, onPress, DEFAULT_NARRATION);
+        setTooltip(tooltip);
+        this.x = x;
+        this.y = y;
+    }
+}

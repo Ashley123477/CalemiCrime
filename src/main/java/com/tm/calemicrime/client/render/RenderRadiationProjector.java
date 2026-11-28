@@ -2,8 +2,8 @@ package com.tm.calemicrime.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
 import com.tm.calemicrime.blockentity.BlockEntityRadiationProjector;
+import com.tm.calemicrime.blockentity.RadiationProjectorAccess;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -13,8 +13,9 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import org.joml.Vector3f;
 
 @OnlyIn(Dist.CLIENT)
 public class RenderRadiationProjector implements BlockEntityRenderer<BlockEntityRadiationProjector> {
@@ -25,6 +26,7 @@ public class RenderRadiationProjector implements BlockEntityRenderer<BlockEntity
     public void render(BlockEntityRadiationProjector radiationProjector, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
 
         LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || radiationProjector == null) return;
 
         if ((player.isCreative() || player.isSpectator()) && Minecraft.getInstance().getEntityRenderDispatcher().shouldRenderHitBoxes()) {
 
@@ -44,20 +46,25 @@ public class RenderRadiationProjector implements BlockEntityRenderer<BlockEntity
             return;
         }
 
-        for (int i = 0; i < radiationProjector.getRadiationStrength(); i++) {
+        for (int i = 0, attempts = particleAttempts(radiationProjector.getRadiationStrength()); i < attempts; i++) {
             renderRadiation(player, radiationProjector);
         }
+    }
+
+    static int particleAttempts(float strength) {
+        if (!Float.isFinite(strength) || strength <= 0 || strength > RadiationProjectorAccess.MAX_RADIATION_STRENGTH) return 0;
+        return (int) Math.ceil(strength);
     }
 
     private void renderRadiation(LocalPlayer player, BlockEntityRadiationProjector radiationProjector) {
         float radius = 10;
 
-        double randX = player.getX() + ((player.getLevel().random.nextFloat() * radius) - (radius / 2));
-        double randY = player.getY() + ((player.getLevel().random.nextFloat() * radius) - (radius / 2));
-        double randZ = player.getZ() + ((player.getLevel().random.nextFloat() * radius) - (radius / 2));
+        double randX = player.getX() + ((player.level().random.nextFloat() * radius) - (radius / 2));
+        double randY = player.getY() + ((player.level().random.nextFloat() * radius) - (radius / 2));
+        double randZ = player.getZ() + ((player.level().random.nextFloat() * radius) - (radius / 2));
 
         if (radiationProjector.getRegion().contains(randX, randY, randZ)) {
-            player.getLevel().addParticle(new DustParticleOptions(new Vector3f(0, 1, 0), 1.0F), randX, randY, randZ, 0.0D, 0.0D, 0.0D);
+            player.level().addParticle(new DustParticleOptions(new Vector3f(0, 1, 0), 1.0F), randX, randY, randZ, 0.0D, 0.0D, 0.0D);
         }
     }
 

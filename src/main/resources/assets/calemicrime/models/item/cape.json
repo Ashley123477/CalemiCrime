@@ -1,7 +1,7 @@
 {
   "parent": "calemicrime:item/cape_model",
   "textures": {
-    "layer0": "calemicrime:cape/cape_0"
+    "layer0": "calemicrime:item/cape/cape_0"
   },
   "overrides": [
     { "predicate": { "calemicrime:pattern": 0 }, "model": "calemicrime:item/cape_0" },

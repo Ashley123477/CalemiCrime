@@ -2,8 +2,8 @@
 	"credit": "Made with Blockbench",
 	"texture_size": [64, 32],
 	"textures": {
-		"layer0": "calemicrime:cape/cape_0",
-		"particle": "calemicrime:cape/cape_0"
+		"layer0": "calemicrime:item/cape/cape_0",
+		"particle": "calemicrime:item/cape/cape_0"
 	},
 	"elements": [
 		{

@@ -1,15 +1,13 @@
 package com.tm.calemicrime.packet;
 
-import com.tm.calemicore.util.Location;
-import com.tm.calemicrime.blockentity.BlockEntityRadiationProjector;
+import com.tm.calemicrime.blockentity.RadiationProjectorAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-public class PacketRadiationProjector {
+public class PacketRadiationProjector implements CrimePayload {
 
     private String command;
     private BlockPos pos;
@@ -55,23 +53,7 @@ public class PacketRadiationProjector {
 
             ServerPlayer player = ctx.get().getSender();
 
-            if (player != null) {
-
-                Location location = new Location(player.getLevel(), pos);
-
-                //Checks if the Tile Entity is a Region Protector.
-                if (location.getBlockEntity() instanceof BlockEntityRadiationProjector radiationProjector) {
-
-                    //Handles syncing locations.
-                    if (command.equalsIgnoreCase("syncregion")) {
-                        radiationProjector.setRegionOffset(new Location(player.getLevel(), regionOffset));
-                        radiationProjector.setRegionSize(new Location(player.getLevel(), regionEdge));
-                        radiationProjector.setRadiationStrength(radiationStrength);
-                    }
-
-                    radiationProjector.markUpdated();
-                }
-            }
+            RadiationProjectorAccess.applyPacket(player, command, pos, regionOffset, regionEdge, radiationStrength);
         });
 
         ctx.get().setPacketHandled(true);
