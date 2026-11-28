@@ -1,51 +1,85 @@
-## Based on GitHub's Eclipse .gitignore
-
-run/
+### Gradle ###
+.gradle
 build/
-server/
-out/
-classes/
-build/
-gradle-app.setting
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/**/build/
 
-## IntelliJ IDEA
-
+### IntelliJ IDEA ###
 .idea/
-*.iml
 *.iws
+*.iml
 *.ipr
+out/
+!**/src/**/out/
 
-## Eclipse
+.run/
 
-eclipse/
-*.pydevproject
-.project
-.metadata
-bin/
-tmp/
-*.tmp
-*.bak
-*.swp
-*~.nib
-local.properties
+### Eclipse ###
+.apt_generated
 .classpath
-.settings/
-.loadpath
+.eclipse/
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/**/bin/
 
-# External tool builders
-.externalToolBuilders/
+### VS Code ###
+.vscode/
 
-# Locally stored "Eclipse launch configurations"
-*.launch
+### Mac OS ###
+.DS_Store
 
-# CDT-specific
-.cproject
+### Minecraft Modding ###
+run/
+!**/src/**/run/
+**/src/generated/**/.cache/
+repo/
+!**/src/**/repo/
 
-# PDT-specific
-.buildpath
-.gradle/7.3/checksums/checksums.lock
-.gradle/7.3/checksums/md5-checksums.bin
-.gradle/7.3/checksums/sha1-checksums.bin
-.gradle/7.3/dependencies-accessors/dependencies-accessors.lock
-.gradle/7.3/fileHashes/fileHashes.lock
-.gradle/buildOutputCleanup/buildOutputCleanup.lock
+### Local runtimes, dependency JARs and verification output ###
+/.jdk-*/
+/.gradle-*/
+/*.log
+/logs/
+/run-*/
+/build-code-review/
+/libs/*.jar
+**/__pycache__/
+*.class
+/verification/**/run-*/
+/verification/**/run-tests/
+/verification/**/run-client/
+/verification/**/run-server/
+/verification/**/logs/
+/verification/**/world/
+/verification/**/saves/
+/verification/**/screenshots/
+
+### Logs, jars and local settings ###
+*.log
+logs/
+run-*/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+.env
+.env.*
+*.local
+local.properties
+*.token
+.claude/
+.wakatime-project
+
+### Local working notes and verification artifacts (not published) ###
+/REPORT-*
+/FOLLOW-UP-*
+/LOOTBOX-REPAIR-*
+/PREPARATION-*
+/*HANDOFF*
+/qwen-tmp/
+/verification/
+/*-evidence/
+/config-delivery/
+/tools/

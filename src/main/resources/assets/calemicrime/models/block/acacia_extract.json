@@ -1,7 +1,6 @@
 {
-  "loader": "mantle:fluid_texture",
+  "parent": "neoforge:block/default",
   "textures": {
-    "still": "calemicrime:blocks/acacia_extract_still",
-    "flowing": "calemicrime:blocks/acacia_extract_flowing"
+    "particle": "calemicrime:block/acacia_extract_still"
   }
 }

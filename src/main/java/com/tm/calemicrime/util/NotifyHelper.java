@@ -1,9 +1,10 @@
 package com.tm.calemicrime.util;
 
-import com.tm.calemicore.util.helper.SoundHelper;
+import com.tm.calemicrime.api.helper.SoundHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -15,7 +16,7 @@ public class NotifyHelper {
 
         if (player instanceof ServerPlayer serverPlayer) {
 
-            ClientboundSetActionBarTextPacket packet = new ClientboundSetActionBarTextPacket(new TextComponent(format + text));
+            ClientboundSetActionBarTextPacket packet = new ClientboundSetActionBarTextPacket(Component.literal(format + text));
             serverPlayer.connection.send(packet);
         }
     }
@@ -30,7 +31,7 @@ public class NotifyHelper {
     }
 
     public static void warnChat(Player player, String text) {
-        if (!player.getLevel().isClientSide()) player.sendMessage(new TextComponent(ChatFormatting.GOLD + text), Util.NIL_UUID);
+        if (!player.level().isClientSide()) player.sendSystemMessage(Component.literal(ChatFormatting.GOLD + text));
         SoundHelper.playAtPlayer(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 1, 0.5F);
     }
 

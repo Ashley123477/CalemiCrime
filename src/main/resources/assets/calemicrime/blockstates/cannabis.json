@@ -1,28 +1,19 @@
 {
-  "variants": {
-    "age=0": {
-      "model": "calemicrime:block/cannabis_premature"
-    },
-    "age=1": {
-      "model": "calemicrime:block/cannabis_premature"
-    },
-    "age=2": {
-      "model": "calemicrime:block/cannabis_premature"
-    },
-    "age=3": {
-       "model": "calemicrime:block/cannabis_premature"
-    },
-    "age=4": {
-       "model": "calemicrime:block/cannabis_premature"
-    },
-    "age=5": {
-       "model": "calemicrime:block/cannabis_premature"
-    },
-    "age=6": {
-       "model": "calemicrime:block/cannabis_premature"
-    },
-    "age=7": {
-      "model": "calemicrime:block/cannabis_mature"
-    }
-  }
+  "multipart": [
+    {"when":{"stage":"seedling","shape":"0"},"apply":{"model":"calemicrime:block/cannabis_premature"}},
+    {"when":{"stage":"seedling","shape":"1"},"apply":{"model":"calemicrime:block/cannabis_premature","y":90}},
+    {"when":{"stage":"seedling","shape":"2"},"apply":{"model":"calemicrime:block/cannabis_premature","y":180}},
+    {"when":{"stage":"growing","shape":"0"},"apply":{"model":"calemicrime:block/cannabis_premature"}},
+    {"when":{"stage":"growing","shape":"1"},"apply":{"model":"calemicrime:block/cannabis_premature","y":90}},
+    {"when":{"stage":"growing","shape":"2"},"apply":{"model":"calemicrime:block/cannabis_premature","y":180}},
+    {"when":{"stage":"mature","shape":"0"},"apply":{"model":"calemicrime:block/cannabis_mature"}},
+    {"when":{"stage":"mature","shape":"1"},"apply":{"model":"calemicrime:block/cannabis_mature","y":90}},
+    {"when":{"stage":"mature","shape":"2"},"apply":{"model":"calemicrime:block/cannabis_mature","y":180}},
+    {"when":{"stage":"flowering","shape":"0"},"apply":{"model":"calemicrime:block/cannabis_flowering"}},
+    {"when":{"stage":"flowering","shape":"1"},"apply":{"model":"calemicrime:block/cannabis_flowering","y":90}},
+    {"when":{"stage":"flowering","shape":"2"},"apply":{"model":"calemicrime:block/cannabis_flowering","y":180}},
+    {"when":{"stage":"ready","shape":"0"},"apply":{"model":"calemicrime:block/cannabis_ready"}},
+    {"when":{"stage":"ready","shape":"1"},"apply":{"model":"calemicrime:block/cannabis_ready","y":90}},
+    {"when":{"stage":"ready","shape":"2"},"apply":{"model":"calemicrime:block/cannabis_ready","y":180}}
+  ]
 }

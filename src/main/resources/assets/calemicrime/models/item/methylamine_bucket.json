@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "calemicrime:items/methylamine_bucket"
+    "layer0": "calemicrime:item/methylamine_bucket"
   }
 }

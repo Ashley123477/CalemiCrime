@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "YYY",
+    "YGY"
+  ],
+  "key": {
+    "Y": {
+      "item": "minecraft:yellow_wool"
+    },
+    "G": {
+      "item": "minecraft:black_stained_glass_pane"
+    }
+  },
+  "result": {
+    "id": "calemicrime:hazmat_hood",
+    "count": 1
+  }
+}

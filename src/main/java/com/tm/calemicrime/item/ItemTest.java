@@ -6,25 +6,20 @@ import com.simibubi.create.content.contraptions.ControlledContraptionEntity;
 import com.simibubi.create.content.contraptions.OrientedContraptionEntity;
 import com.simibubi.create.content.contraptions.elevator.ElevatorContraption;
 import com.simibubi.create.content.contraptions.pulley.PulleyContraption;
-import com.tm.calemicrime.client.screen.ScreenLootBox;
 import com.tm.calemicrime.main.CalemiCrime;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class ItemTest extends Item {
 
     public ItemTest() {
-        super(new Properties().tab(CalemiCrime.TAB));
+        super(new Properties());
     }
 
     @Override
@@ -62,17 +57,12 @@ public class ItemTest extends Item {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
         return 20 * 2;
     }
 
     @Override
     public UseAnim getUseAnimation(ItemStack pStack) {
         return UseAnim.BOW;
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private void openOptionsGui(Player player, String pool) {
-        Minecraft.getInstance().setScreen(new ScreenLootBox(player, pool));
     }
 }

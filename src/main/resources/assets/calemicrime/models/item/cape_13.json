@@ -1,6 +1,6 @@
 {
   "parent": "calemicrime:item/cape_model",
   "textures": {
-    "layer0": "calemicrime:cape/cape_13"
+    "layer0": "calemicrime:item/cape/cape_13"
   }
 }

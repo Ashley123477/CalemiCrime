@@ -1,29 +1,28 @@
 package com.tm.calemicrime.packet;
 
-import com.tm.calemicore.util.helper.ItemHelper;
+import com.tm.calemicrime.loot.LootRewardSessions;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
 
+import java.util.UUID;
 import java.util.function.Supplier;
 
-public class PacketGiveLootReward {
+public class PacketGiveLootReward implements CrimePayload {
 
-    private ItemStack stack;
+    private UUID sessionId;
 
     public PacketGiveLootReward() {}
 
-    public PacketGiveLootReward(ItemStack stack) {
-        this.stack = stack;
+    public PacketGiveLootReward(UUID sessionId) {
+        this.sessionId = sessionId;
     }
 
     public PacketGiveLootReward(FriendlyByteBuf buf) {
-        stack = buf.readItem();
+        sessionId = buf.readUUID();
     }
 
     public void toBytes (FriendlyByteBuf buf) {
-        buf.writeItem(stack);
+        buf.writeUUID(sessionId);
     }
 
     public void handle (Supplier<NetworkEvent.Context> ctx) {
@@ -33,7 +32,7 @@ public class PacketGiveLootReward {
             ServerPlayer player = ctx.get().getSender();
 
             if (player != null) {
-                ItemHelper.spawnStackAtEntity(player.level, player, stack);
+                LootRewardSessions.redeem(player, sessionId);
             }
         });
 

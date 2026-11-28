@@ -11,7 +11,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 
 public class CrimeCommandsBase {
@@ -25,47 +26,39 @@ public class CrimeCommandsBase {
 
         plotCommand.requires(commandSource -> true)
                 .then(reload())
-                .then(UnstuckCommands.unstuck())
-                .then(PlotCommands.plots())
-                .then(TeamCommands.team());
+                .then(UnstuckCommands.unstuck());
+
+        // Use the native FTB team UI/commands when installed. Keep the standalone fallback.
+        if (!net.neoforged.fml.ModList.get().isLoaded("ftbteams")) {
+            plotCommand.then(TeamCommands.team());
+        }
 
         dispatcher.register(plotCommand);
+        dispatcher.register(CannabisCommands.root());
+        dispatcher.register(Commands.literal("plots").requires(source->source.getEntity() instanceof net.minecraft.server.level.ServerPlayer)
+                .executes(context->{com.tm.calemicrime.plots.PlotsOverview.open(context.getSource().getPlayerOrException());return 1;}));
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> reload() {
 
         return Commands.literal("reload").requires((player) -> player.hasPermission(3)).executes(ctx -> {
 
-            Player player = ctx.getSource().getPlayerOrException();
-
-            LootBoxFile.init();
-            RentAcceptorTypesFile.init();
-            PlotsFile.init();
-            DryingRackRecipesFile.init();
-            RegionTeamsFile.init();
-            UnstuckLocationsFile.init();
-            PlotBlockPlaceLimitFile.init();
-            DirtyFile.markDirty();
+            // Evaluate every reload, including after an earlier file was rejected.
+            boolean loaded = LootBoxFile.reload() & RegionTeamsFile.reload() & UnstuckLocationsFile.reload();
 
             for (RegionTeam team : RegionTeamsFile.teams) {
 
                 for (RegionTeamMember member : team.getMembers()) {
-                    member.refreshName(player.getLevel());
+                    member.refreshName(ctx.getSource().getLevel());
                 }
             }
 
-            /*for (BlockEntityRentAcceptor rentAcceptor : BlockEntityRentAcceptor.rentAcceptors) {
 
-                LogHelper.log(CCReference.MOD_NAME, rentAcceptor.fileKey);
-
-                if (!rentAcceptor.injectValuesFromFile()) {
-                    if (!ctx.getSource().getPlayerOrException().getLevel().isClientSide()) {
-                        sendWarning(player, "Could not find plot entry in file: " + rentAcceptor.fileKey);
-                    }
-                }
-            }*/
-
-            sendSuccess(player, "Reload Complete!");
+            if (!loaded) {
+                ctx.getSource().sendFailure(Component.literal("Some JSON configs were rejected. Previous values remain active for those files; see the server log. Repair the files and reload before saving."));
+                return 0;
+            }
+            ctx.getSource().sendSuccess(() -> Component.literal("Reload Complete!"), false);
 
             return Command.SINGLE_SUCCESS;
         });
@@ -74,14 +67,14 @@ public class CrimeCommandsBase {
 
 
     public static void sendSuccess(Player player, String msg) {
-        player.sendMessage(new TextComponent(ChatFormatting.GREEN + msg), Util.NIL_UUID);
+        player.sendSystemMessage(Component.literal(ChatFormatting.GREEN + msg));
     }
 
     public static void sendWarning(Player player, String msg) {
-        player.sendMessage(new TextComponent(ChatFormatting.YELLOW + msg), Util.NIL_UUID);
+        player.sendSystemMessage(Component.literal(ChatFormatting.YELLOW + msg));
     }
 
     public static void sendError(Player player, String msg) {
-        player.sendMessage(new TextComponent(ChatFormatting.RED + msg), Util.NIL_UUID);
+        player.sendSystemMessage(Component.literal(ChatFormatting.RED + msg));
     }
 }

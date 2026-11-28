@@ -9,8 +9,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
@@ -19,20 +21,36 @@ import java.util.List;
 public class ItemMushroom extends BlockItemBase implements IItemDrug {
 
     public ItemMushroom() {
-        super(InitItems.PSILOCYBIN_MUSHROOM.get(), CalemiCrime.TAB);
+        super(InitItems.PSILOCYBIN_MUSHROOM.get());
     }
 
     @Override
     public int getDuration() {
-        return CCConfig.drugs.mushroomEffectDuration.get() * 20;
+        return DrugTiming.secondsToTicks(CCConfig.drugs.mushroomEffectDuration.get());
     }
 
     @Override
-    public List<MobEffectInstance> getEffects(int additiveDuration) {
+    public List<MobEffectInstance> getEffects(DrugUseContext context) {
         List<MobEffectInstance> effects = new ArrayList<>();
-        effects.add(new MobEffectInstance(InitMobEffects.MUSHROOM_HIGH.get(), getDuration() + additiveDuration));
-        effects.add(new MobEffectInstance(MobEffects.DAMAGE_BOOST,  getDuration() + additiveDuration));
+        int trip = 0;
+        if (context.isAuthoritative()) {
+            trip = context.consumer().getRandom().nextDouble() < CCConfig.drugs.mushroomBadTripChance.get() ? 1 : 0;
+        }
+        effects.add(new MobEffectInstance(InitMobEffects.MUSHROOM_HIGH, DrugTiming.addTicks(getDuration(), context.additiveDuration()), trip));
+        effects.add(new MobEffectInstance(MobEffects.DAMAGE_BOOST, DrugTiming.addTicks(getDuration(), context.additiveDuration())));
         return effects;
+    }
+
+    @Override
+    public void onConsumed(DrugUseContext context) {
+        if (!context.isAuthoritative()) return;
+        if (context.sourceStack().getItem() != this) throw new IllegalArgumentException("Mushroom source mismatch");
+        // Replace the old high: vanilla otherwise keeps a previous bad trip's higher amplifier.
+        context.consumer().removeEffect(InitMobEffects.MUSHROOM_HIGH);
+        IItemDrug.super.onConsumed(context);
+        if (context.consumer() instanceof net.minecraft.server.level.ServerPlayer player) {
+            com.tm.calemicrime.hallucination.KnownPlayers.sendTo(player);
+        }
     }
 
     @Override
@@ -40,9 +58,29 @@ public class ItemMushroom extends BlockItemBase implements IItemDrug {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        onConsumed(player, 0);
-        player.getCooldowns().addCooldown(this, getDuration() - (10 * 20));
-        player.getItemInHand(hand).shrink(1);
-        return InteractionResultHolder.success(player.getItemInHand(hand));
+        player.startUsingItem(hand);
+        return InteractionResultHolder.consume(player.getItemInHand(hand));
+    }
+
+    @Override
+    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
+        if (!level.isClientSide() && livingEntity instanceof Player player) {
+            onConsumed(DrugUseContext.direct(stack, player));
+            player.getCooldowns().addCooldown(this, Math.max(0, getDuration() - (10 * 20)));
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(1);
+            }
+        }
+        return stack;
+    }
+
+    @Override
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+        return DrugTiming.secondsToTicks(CCConfig.drugs.timeToConsumeDrug.get());
+    }
+
+    @Override
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.EAT;
     }
 }

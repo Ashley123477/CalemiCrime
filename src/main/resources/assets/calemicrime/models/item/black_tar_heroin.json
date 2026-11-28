@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "calemicrime:items/black_tar_heroin"
+    "layer0": "calemicrime:item/black_tar_heroin"
   }
 }

@@ -1,7 +1,6 @@
 {
-  "loader": "mantle:fluid_texture",
+  "parent": "neoforge:block/default",
   "textures": {
-    "still": "calemicrime:blocks/ammonium_sulfate_solution_still",
-    "flowing": "calemicrime:blocks/ammonium_sulfate_solution_flowing"
+    "particle": "calemicrime:block/ammonium_sulfate_solution_still"
   }
 }

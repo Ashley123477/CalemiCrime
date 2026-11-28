@@ -1,0 +1,11 @@
+{
+  "type": "calemicrime:drying",
+  "ingredient": {
+    "item": "calemicrime:fresh_cannabis_bud"
+  },
+  "result": {
+    "id": "calemicrime:kush"
+  },
+  "duration": 1200,
+  "component_transfer": "cannabis"
+}

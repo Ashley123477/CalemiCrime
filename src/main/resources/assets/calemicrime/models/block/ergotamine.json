@@ -1,7 +1,6 @@
 {
-  "loader": "mantle:fluid_texture",
+  "parent": "neoforge:block/default",
   "textures": {
-    "still": "calemicrime:blocks/ergotamine_still",
-    "flowing": "calemicrime:blocks/ergotamine_flowing"
+    "particle": "calemicrime:block/ergotamine_still"
   }
 }

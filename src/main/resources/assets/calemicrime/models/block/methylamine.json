@@ -1,7 +1,6 @@
 {
-  "loader": "mantle:fluid_texture",
+  "parent": "neoforge:block/default",
   "textures": {
-    "still": "calemicrime:blocks/methylamine_still",
-    "flowing": "calemicrime:blocks/methylamine_flowing"
+    "particle": "calemicrime:block/methylamine_still"
   }
 }

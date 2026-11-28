@@ -1,12 +1,14 @@
 package com.tm.calemicrime.block;
 
-import com.tm.calemicore.util.Location;
-import com.tm.calemicore.util.helper.ItemHelper;
+import com.tm.calemicrime.api.Location;
+import com.tm.calemicrime.api.helper.ItemHelper;
 import com.tm.calemicrime.blockentity.BlockEntityDryingRack;
 import com.tm.calemicrime.init.InitBlockEntityTypes;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -20,11 +22,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayer;
 
 public class BlockDryingRack extends BaseEntityBlock {
 
@@ -36,11 +37,10 @@ public class BlockDryingRack extends BaseEntityBlock {
     protected static final VoxelShape WEST_AABB = Block.box(13, 13, 0, 16, 16, 16);
 
     public BlockDryingRack() {
-        super(Properties.of(Material.WOOD).sound(SoundType.WOOD).strength(1, 1).noOcclusion());
+        super(Properties.of().sound(SoundType.WOOD).strength(1, 1).noOcclusion());
     }
 
-    @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand) {
 
         if (player instanceof FakePlayer) {
             return InteractionResult.FAIL;
@@ -49,29 +49,26 @@ public class BlockDryingRack extends BaseEntityBlock {
         Location location = new Location(level, pos);
 
         if (location.getBlockEntity() instanceof BlockEntityDryingRack rack) {
+            ItemStack heldStack = player.getItemInHand(hand);
 
-            if (rack.dryingStack.isEmpty()) {
+            if (level.isClientSide) {
+                return rack.isEmpty() && heldStack.isEmpty() ? InteractionResult.PASS : InteractionResult.SUCCESS;
+            }
 
-                ItemStack heldStack = player.getItemInHand(hand);
+            if (rack.isEmpty()) {
 
                 if (!heldStack.isEmpty()) {
-
-                    ItemStack stack = heldStack.copy();
-                    stack.setCount(1);
-                    rack.dryingStack = stack;
-                    heldStack.shrink(1);
-                    rack.markUpdated();
-
-                    return InteractionResult.SUCCESS;
+                    if (rack.insert(heldStack)) {
+                        heldStack.shrink(1);
+                        return InteractionResult.SUCCESS;
+                    }
                 }
 
                 return InteractionResult.PASS;
             }
 
             else {
-                ItemHelper.spawnStackAtLocation(level, rack.getLocation(), rack.dryingStack);
-                rack.dryingStack = ItemStack.EMPTY;
-                rack.markUpdated();
+                ItemHelper.spawnStackAtLocation(level, rack.getLocation(), rack.extract());
             }
 
             return InteractionResult.SUCCESS;
@@ -81,17 +78,37 @@ public class BlockDryingRack extends BaseEntityBlock {
     }
 
     @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        return interact(state, level, pos, player, InteractionHand.MAIN_HAND);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
+        InteractionResult result = interact(state, level, pos, player, hand);
+        if (result == InteractionResult.FAIL) {
+            return ItemInteractionResult.FAIL;
+        }
+        if (result == InteractionResult.PASS) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return null;
+    }
+
+    @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
 
         if (!state.is(newState.getBlock())) {
 
             BlockEntity blockentity = level.getBlockEntity(pos);
 
-            if (blockentity instanceof BlockEntityDryingRack rack) {
-
-                if (!rack.dryingStack.isEmpty()) {
-                    ItemHelper.spawnStackAtLocation(level, rack.getLocation(), rack.dryingStack);
-                }
+            if (!level.isClientSide && blockentity instanceof BlockEntityDryingRack rack) {
+                ItemHelper.spawnStackAtLocation(level, rack.getLocation(), rack.extract());
 
                 level.updateNeighbourForOutputSignal(pos, this);
             }

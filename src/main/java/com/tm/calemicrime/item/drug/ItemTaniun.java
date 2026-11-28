@@ -13,15 +13,15 @@ public class ItemTaniun extends ItemDrug {
 
     @Override
     public int getDuration() {
-        return CCConfig.drugs.taniunEffectDuration.get() * 20;
+        return DrugTiming.secondsToTicks(CCConfig.drugs.taniunEffectDuration.get());
     }
 
     @Override
-    public List<MobEffectInstance> getEffects(int additiveDuration) {
+    public List<MobEffectInstance> getEffects(DrugUseContext context) {
         List<MobEffectInstance> effects = new ArrayList<>();
-        effects.add(new MobEffectInstance(InitMobEffects.TANIUN_HIGH.get(), getDuration() + additiveDuration));
-        effects.add(new MobEffectInstance(MobEffects.DIG_SPEED,  getDuration() + additiveDuration, 2));
-        effects.add(new MobEffectInstance(MobEffects.SATURATION,  getDuration() + additiveDuration, 2));
+        effects.add(new MobEffectInstance(InitMobEffects.TANIUN_HIGH, DrugTiming.addTicks(getDuration(), context.additiveDuration())));
+        effects.add(new MobEffectInstance(MobEffects.DIG_SPEED, DrugTiming.addTicks(getDuration(), context.additiveDuration()), 2));
+        effects.add(new MobEffectInstance(MobEffects.SATURATION, DrugTiming.addTicks(getDuration(), context.additiveDuration()), 2));
         return effects;
     }
 

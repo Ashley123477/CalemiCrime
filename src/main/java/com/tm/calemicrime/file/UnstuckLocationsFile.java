@@ -11,8 +11,21 @@ public class UnstuckLocationsFile {
 
     public static ArrayList<UnstuckLocation> list;
 
-    public static void init() {
-        list = FileHelper.readFileOrCreate("UnstuckLocations", new ArrayList<>(), new TypeToken<ArrayList<UnstuckLocation>>(){});
+    public static void init() { reload(); }
+
+    public static boolean reload() {
+        try {
+            list = FileHelper.readFileOrCreate("UnstuckLocations", new ArrayList<>(), new TypeToken<ArrayList<UnstuckLocation>>(){},
+                    entries -> entries.stream().allMatch(entry -> entry != null && entry.worldName != null
+                            && net.minecraft.resources.ResourceLocation.tryParse(entry.worldName) != null
+                            && entry.x != null && entry.y != null && entry.z != null
+                            && Math.abs((long) entry.x) <= 30_000_000 && Math.abs((long) entry.z) <= 30_000_000));
+            return true;
+        } catch (RuntimeException failure) {
+            if (list == null) throw failure;
+            com.mojang.logging.LogUtils.getLogger().error("UnstuckLocations reload rejected; keeping previous values", failure);
+            return false;
+        }
     }
 
     public static void save() {
@@ -22,9 +35,10 @@ public class UnstuckLocationsFile {
     public static final class UnstuckLocation {
 
         private final String worldName;
-        private final int x;
-        private final int y;
-        private final int z;
+        // Boxed fields distinguish missing JSON coordinates from valid zero coordinates.
+        private final Integer x;
+        private final Integer y;
+        private final Integer z;
 
         public UnstuckLocation(String worldName, int x, int y, int z) {
             this.worldName = worldName;

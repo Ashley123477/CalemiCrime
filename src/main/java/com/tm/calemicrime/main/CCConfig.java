@@ -1,36 +1,82 @@
 package com.tm.calemicrime.main;
 
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLPaths;
+import com.tm.calemicrime.util.FileHelper;
+import com.tm.calemicrime.util.ConfigFileMigration;
+import net.neoforged.fml.loading.FMLConfig;
+import java.nio.file.Files;
 
 public class CCConfig {
 
-    private static final ForgeConfigSpec.Builder SERVER_BUILDER = new ForgeConfigSpec.Builder();
+    private static final ModConfigSpec.Builder SERVER_BUILDER = new ModConfigSpec.Builder();
 
     public static final CategoryServer server = new CategoryServer(SERVER_BUILDER);
     public static final CategoryDrugs drugs = new CategoryDrugs(SERVER_BUILDER);
+    public static final CategoryCannabis cannabis = new CategoryCannabis(SERVER_BUILDER);
 
-    public static void init() {
-        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, SERVER_BUILDER.build());
+    public static final ModConfigSpec SPEC = SERVER_BUILDER.build();
+    private static final ModConfigSpec.Builder CLIENT_BUILDER = new ModConfigSpec.Builder();
+    public static final ModConfigSpec.DoubleValue drugVisualIntensity = CLIENT_BUILDER
+            .comment("Strength of drug screen effects. 0 disables visuals; 1 is full strength. Does not change gameplay effects.")
+            .defineInRange("drugVisualIntensity", 0.75, 0.0, 1.0);
+    public static final ModConfigSpec.BooleanValue drugVisualMotion = CLIENT_BUILDER
+            .comment("Enable animated distortion, double vision and colour movement. Disable for a still colour grade and vignette.")
+            .define("drugVisualMotion", true);
+    public static final ModConfigSpec.BooleanValue drugHallucinations = CLIENT_BUILDER
+            .comment("Render mushroom hallucinations and play their local ambient sounds. These mobs are visual only.")
+            .define("drugHallucinations", true);
+    public static final ModConfigSpec.IntValue goodTripApparitions = CLIENT_BUILDER
+            .comment("Concurrent floating creatures during a good psilocybin trip. Visual actors only; no server mobs or AI.")
+            .defineInRange("goodTripApparitions",15,0,32);
+    public static final ModConfigSpec CLIENT_SPEC = CLIENT_BUILDER.build();
+
+    public static void init(ModContainer modContainer) {
+        String serverFile = CCReference.MOD_ID + "-server.toml";
+        String clientFile = CCReference.MOD_ID + "-client.toml";
+        var templates = FMLPaths.GAMEDIR.get().resolve(FMLConfig.defaultConfigPath());
+        if (Files.isDirectory(templates)) {
+            ConfigFileMigration.migrateLayout(templates, serverFile);
+            ConfigFileMigration.migrateLayout(templates, clientFile);
+        }
+        FileHelper.migrateLegacyConfig(serverFile, FMLPaths.CONFIGDIR.get().resolve(serverFile));
+        FileHelper.migrateLegacyConfig(clientFile, FMLPaths.CONFIGDIR.get().resolve(clientFile));
+        modContainer.registerConfig(ModConfig.Type.SERVER, SPEC, CCReference.CONFIG_FOLDER + "/" + serverFile);
+        modContainer.registerConfig(ModConfig.Type.CLIENT, CLIENT_SPEC, CCReference.CONFIG_FOLDER + "/" + clientFile);
+    }
+
+    public static class CategoryCannabis {
+        public final ModConfigSpec.IntValue growthStepSeconds;
+        public final ModConfigSpec.BooleanValue poorConditionsQualityLoss;
+        public final ModConfigSpec.IntValue poorConditionsGracePercent;
+        public final ModConfigSpec.IntValue poorConditionsPercentPerGrade;
+        public CategoryCannabis(ModConfigSpec.Builder builder) {
+            builder.push("Cannabis");
+            growthStepSeconds=builder.comment("Loaded, lit seconds per genetic growth/flowering step. Pauses when unloaded; no offline harvest catch-up. Candidate timing for later economy balancing.")
+                    .defineInRange("growthStepSeconds",60,1,3600);
+            poorConditionsQualityLoss=builder.comment("Poor light (<9), missing farmland or blocked required headroom pause growth without breaking plants. Accumulated loaded exposure lowers harvest grade only; inherited seed traits never change.")
+                    .define("poorConditionsQualityLoss",true);
+            poorConditionsGracePercent=builder.comment("Grace exposure as a percentage of this plant's full inherited seed-to-harvest time (including flowering and growthStepSeconds). Healthy conditions pause exposure without erasing it. Replaces poorConditionsGraceSeconds.")
+                    .defineInRange("poorConditionsGracePercent",10,0,100);
+            poorConditionsPercentPerGrade=builder.comment("Additional poor-condition exposure per lost harvest grade, as a percentage of this plant's full inherited seed-to-harvest time, after grace. Floor is Standard; plants never die from this. Replaces poorConditionsSecondsPerGrade.")
+                    .defineInRange("poorConditionsPercentPerGrade",25,1,100);
+            builder.pop();
+        }
     }
 
     public static class CategoryServer {
 
-        public final ForgeConfigSpec.ConfigValue<Integer> maximumPlotSaveVolume;
-        public final ForgeConfigSpec.ConfigValue<Integer> combatLogTimeTicks;
-        public final ForgeConfigSpec.ConfigValue<Integer> hazmatSuitRadiationDamageChance;
+        public final ModConfigSpec.ConfigValue<Integer> hazmatSuitRadiationDamageChance;
+        public final ModConfigSpec.BooleanValue individualQuestProgression;
 
-        public CategoryServer (ForgeConfigSpec.Builder builder) {
+        public CategoryServer (ModConfigSpec.Builder builder) {
 
             builder.push("Server");
 
-            maximumPlotSaveVolume = builder
-                    .comment("Maximum Plot Save Volume")
-                    .defineInRange("maximumPlotSaveVolume", 1000000, 0, Integer.MAX_VALUE);
-            combatLogTimeTicks = builder
-                    .comment("Combat Log Time in Ticks")
-                    .defineInRange("combatLogTimeTicks", 30 * 20, 0, Integer.MAX_VALUE);
+            individualQuestProgression = builder.comment("Keep FTB Quests progress and rewards on personal player teams while party membership remains available to other mods. Restart the server after changing. Existing party progress is retained but never copied into personal progress.").worldRestart().define("individualQuestProgression", true);
+
             hazmatSuitRadiationDamageChance = builder
                     .comment("Hazmat Suit Radiation Damage Chance")
                     .defineInRange("hazmatSuitRadiationDamageChance", 100, 0, Integer.MAX_VALUE);
@@ -41,36 +87,35 @@ public class CCConfig {
 
     public static class CategoryDrugs {
 
-        public final ForgeConfigSpec.ConfigValue<Integer> timeToConsumeDrug;
-        public final ForgeConfigSpec.ConfigValue<Integer> drugWithdrawEffectDuration;
+        public final ModConfigSpec.ConfigValue<Integer> timeToConsumeDrug;
+        public final ModConfigSpec.ConfigValue<Integer> drugWithdrawEffectDuration;
 
-        public final ForgeConfigSpec.ConfigValue<Integer> taniunSoakedSeedsCrackTimeTicks;
-        public final ForgeConfigSpec.ConfigValue<Integer> taniunEffectDuration;
+        public final ModConfigSpec.ConfigValue<Integer> taniunSoakedSeedsCrackTimeTicks;
+        public final ModConfigSpec.ConfigValue<Integer> taniunEffectDuration;
 
-        public final ForgeConfigSpec.ConfigValue<Boolean> cannabisPlantRequireBonemeal;
-        public final ForgeConfigSpec.ConfigValue<Integer> cannabisPlantGrowTime;
-        public final ForgeConfigSpec.ConfigValue<Integer> kushEffectDuration;
+        public final ModConfigSpec.ConfigValue<Integer> kushEffectDuration;
 
-        public final ForgeConfigSpec.ConfigValue<Integer> lsdEffectDuration;
+        public final ModConfigSpec.ConfigValue<Integer> lsdEffectDuration;
 
-        public final ForgeConfigSpec.ConfigValue<Integer> mushroomGrowTime;
-        public final ForgeConfigSpec.ConfigValue<Integer> mushroomEffectDuration;
+        public final ModConfigSpec.ConfigValue<Integer> mushroomGrowTime;
+        public final ModConfigSpec.ConfigValue<Integer> mushroomEffectDuration;
+        public final ModConfigSpec.DoubleValue mushroomBadTripChance;
 
-        public final ForgeConfigSpec.ConfigValue<Integer> methEffectDuration;
+        public final ModConfigSpec.ConfigValue<Integer> methEffectDuration;
 
-        public final ForgeConfigSpec.ConfigValue<Integer> bikerMethEffectDuration;
+        public final ModConfigSpec.ConfigValue<Integer> bikerMethEffectDuration;
 
-        public final ForgeConfigSpec.ConfigValue<Integer> ketamineEffectDuration;
+        public final ModConfigSpec.ConfigValue<Integer> ketamineEffectDuration;
 
-        public final ForgeConfigSpec.ConfigValue<Boolean> cocaPlantRequireBonemeal;
-        public final ForgeConfigSpec.ConfigValue<Integer> cocaPlantGrowTime;
-        public final ForgeConfigSpec.ConfigValue<Integer> cocaineEffectDuration;
+        public final ModConfigSpec.ConfigValue<Boolean> cocaPlantRequireBonemeal;
+        public final ModConfigSpec.ConfigValue<Integer> cocaPlantGrowTime;
+        public final ModConfigSpec.ConfigValue<Integer> cocaineEffectDuration;
 
-        public final ForgeConfigSpec.ConfigValue<Integer> heroinEffectDuration;
+        public final ModConfigSpec.ConfigValue<Integer> heroinEffectDuration;
 
-        public final ForgeConfigSpec.ConfigValue<Integer> blackTarHeroinEffectDuration;
+        public final ModConfigSpec.ConfigValue<Integer> blackTarHeroinEffectDuration;
 
-        public CategoryDrugs (ForgeConfigSpec.Builder builder) {
+        public CategoryDrugs (ModConfigSpec.Builder builder) {
 
             builder.push("Drugs");
 
@@ -95,12 +140,6 @@ public class CCConfig {
 
             builder.push("Kush");
 
-            cannabisPlantRequireBonemeal = builder
-                    .comment("Cannabis Plant Require Bonemeal")
-                    .define("cannabisPlantRequireBonemeal", false);
-            cannabisPlantGrowTime = builder
-                    .comment("Cannabis Plant Grow Time")
-                    .defineInRange("cannabisPlantGrowTime", 15, 1, Integer.MAX_VALUE);
             kushEffectDuration = builder
                     .comment("Kush Effect Duration")
                     .defineInRange("kushEffectDuration", 60, 0, Integer.MAX_VALUE);
@@ -121,10 +160,12 @@ public class CCConfig {
 
             mushroomGrowTime = builder
                     .comment("Mushroom Grow Time")
-                    .defineInRange("mushroomGrowTime", 150, 0, Integer.MAX_VALUE);
+                    .defineInRange("mushroomGrowTime", 150, 1, Integer.MAX_VALUE);
             mushroomEffectDuration = builder
                     .comment("Mushroom Effect Duration")
                     .defineInRange("mushroomEffectDuration", 90, 0, Integer.MAX_VALUE);
+            mushroomBadTripChance = builder.comment("Chance of a bad mushroom trip, rolled independently on the server for every use. 0 is always good; 1 is always bad.")
+                    .defineInRange("mushroomBadTripChance", 0.30, 0.0, 1.0);
 
             builder.pop();
 

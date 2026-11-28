@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "calemicrime:road_kit"
-  },
-  "result": "calemicrime:road_line_1",
-  "count": 16
-}

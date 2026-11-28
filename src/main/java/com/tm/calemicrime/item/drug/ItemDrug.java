@@ -1,7 +1,6 @@
 package com.tm.calemicrime.item.drug;
 
 import com.tm.calemicrime.main.CCConfig;
-import com.tm.calemicrime.main.CalemiCrime;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,7 +13,7 @@ import net.minecraft.world.level.Level;
 public abstract class ItemDrug extends Item implements IItemDrug {
 
     public ItemDrug() {
-        super(new Item.Properties().tab(CalemiCrime.TAB));
+        super(new Item.Properties());
     }
 
     @Override
@@ -25,18 +24,16 @@ public abstract class ItemDrug extends Item implements IItemDrug {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
-
-        if (livingEntity instanceof Player player ) {
-            onConsumed(player, 0);
-            player.getUseItem().shrink(1);
+        if (!level.isClientSide() && livingEntity instanceof Player player) {
+            onConsumed(DrugUseContext.direct(stack, player));
+            stack.shrink(1);
         }
-
         return stack;
     }
 
     @Override
-    public int getUseDuration(ItemStack stack) {
-        return CCConfig.drugs.timeToConsumeDrug.get() * 20;
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+        return DrugTiming.secondsToTicks(CCConfig.drugs.timeToConsumeDrug.get());
     }
 
     @Override

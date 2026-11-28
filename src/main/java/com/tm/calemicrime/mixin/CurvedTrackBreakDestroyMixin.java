@@ -2,10 +2,8 @@ package com.tm.calemicrime.mixin;
 
 import com.simibubi.create.content.trains.track.CurvedTrackDestroyPacket;
 import com.simibubi.create.content.trains.track.TrackBlockEntity;
-import com.tm.calemicore.util.helper.LogHelper;
+import com.tm.calemicrime.api.helper.LogHelper;
 import com.tm.calemicrime.main.CCReference;
-import de.maxhenkel.car.entity.car.base.EntityCarBase;
-import de.maxhenkel.car.entity.car.parts.PartWheelBase;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;

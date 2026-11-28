@@ -2,11 +2,11 @@ package com.tm.calemicrime.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import com.tm.calemicrime.client.model.CapeItemModel;
+import com.tm.calemicrime.api.helper.ItemStackData;
 import com.tm.calemicrime.init.InitItems;
 import com.tm.calemicrime.main.CCReference;
-import com.tm.calemicrime.main.CalemiCrime;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
@@ -18,7 +18,8 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.CapeLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.PlayerModelPart;
@@ -36,7 +37,6 @@ import java.util.Optional;
 @Mixin(CapeLayer.class)
 public abstract class CapeLayerMixin extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
-    private static CapeItemModel CAPE_MODEL = new CapeItemModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.PLAYER));
 
     public CapeLayerMixin(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> p_117346_) {
         super(p_117346_);
@@ -50,10 +50,6 @@ public abstract class CapeLayerMixin extends RenderLayer<AbstractClientPlayer, P
 
     private void renderInject(PoseStack p_116615_, MultiBufferSource p_116616_, int p_116617_, AbstractClientPlayer p_116618_, float p_116619_, float p_116620_, float p_116621_, float p_116622_, float p_116623_, float p_116624_, CallbackInfo ci) {
 
-        if (!CalemiCrime.isCuriosLoaded) {
-            return;
-        }
-
         Optional<SlotResult> slotResult = CuriosApi.getCuriosHelper().findFirstCurio(p_116618_, InitItems.CAPE.get());
 
         if (slotResult.isEmpty()) {
@@ -64,7 +60,16 @@ public abstract class CapeLayerMixin extends RenderLayer<AbstractClientPlayer, P
             return;
         }
 
-        int patternID = slotResult.get().stack().getOrCreateTag().getInt("Pattern");
+        // Match vanilla CapeLayer: no cape on invisible players, and an elytra replaces the cape.
+        if (p_116618_.isInvisible()) {
+            ci.cancel();
+            return;
+        }
+        if (p_116618_.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(net.minecraft.world.item.Items.ELYTRA)) {
+            return;
+        }
+
+        int patternID = ItemStackData.get(slotResult.get().stack()).getInt("Pattern");
 
         if (p_116618_.isModelPartShown(PlayerModelPart.CAPE)) {
 
@@ -92,11 +97,11 @@ public abstract class CapeLayerMixin extends RenderLayer<AbstractClientPlayer, P
                 f1 += 25.0F;
             }
 
-            p_116615_.mulPose(Vector3f.XP.rotationDegrees(6.0F + f2 / 2.0F + f1));
-            p_116615_.mulPose(Vector3f.ZP.rotationDegrees(f3 / 2.0F));
-            p_116615_.mulPose(Vector3f.YP.rotationDegrees(180.0F - f3 / 2.0F));
+            p_116615_.mulPose(Axis.XP.rotationDegrees(6.0F + f2 / 2.0F + f1));
+            p_116615_.mulPose(Axis.ZP.rotationDegrees(f3 / 2.0F));
+            p_116615_.mulPose(Axis.YP.rotationDegrees(180.0F - f3 / 2.0F));
 
-            VertexConsumer vertexconsumer = p_116616_.getBuffer(RenderType.entityTranslucent(new ResourceLocation(CCReference.MOD_ID, "textures/cape/cape_" + patternID + ".png")));
+            VertexConsumer vertexconsumer = p_116616_.getBuffer(RenderType.entityTranslucent(ResourceLocation.fromNamespaceAndPath(CCReference.MOD_ID, "textures/cape/cape_" + patternID + ".png")));
             this.getParentModel().renderCloak(p_116615_, vertexconsumer, p_116617_, OverlayTexture.NO_OVERLAY);
             p_116615_.popPose();
             ci.cancel();

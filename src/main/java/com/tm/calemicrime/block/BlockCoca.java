@@ -23,6 +23,11 @@ public class BlockCoca extends BlockBushPlant {
     }
 
     @Override
+    public boolean requiresBonemeal() {
+        return CCConfig.drugs.cocaPlantRequireBonemeal.get();
+    }
+
+    @Override
     public int growTime() {
         return CCConfig.drugs.cocaPlantGrowTime.get();
     }

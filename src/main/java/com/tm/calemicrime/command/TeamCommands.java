@@ -14,6 +14,8 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.UUID;
@@ -195,6 +197,12 @@ public class TeamCommands {
             }
 
             RegionTeam team = RegionTeamHelper.getTeam(player);
+            // Same rule as create: RegionTeams.json rejects duplicate names on load, so a clash would block startup.
+            RegionTeam existing = RegionTeamHelper.getTeam(teamName);
+            if (existing != null && existing != team) {
+                CrimeCommandsBase.sendError(player, "A team with that name already exists! Team names must be unique!");
+                return Command.SINGLE_SUCCESS;
+            }
             team.setName(teamName);
 
             CrimeCommandsBase.sendSuccess(player, "Your team's name is now: " + teamName);
@@ -228,8 +236,10 @@ public class TeamCommands {
 
             CrimeCommandsBase.sendSuccess(invitee,player.getName().getString() + " has invited you to their team: " + team.getName());
 
-            Component component = Component.Serializer.fromJson("{\"selector\":\"[Click here to join their team]\",\"color\":\"green\",\"clickEvent\":{\"action\":\"run_command\",\"value\":\"/crime team join " + team.getName() + "\"},\"hoverEvent\":{\"action\":\"show_text\",\"contents\":[]}}");
-            invitee.sendMessage(component, Util.NIL_UUID);
+            Component component = Component.literal("[Click here to join their team]").withStyle(style -> style
+                    .withColor(ChatFormatting.GREEN)
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/crime team join " + team.getName())));
+            invitee.sendSystemMessage(component);
 
             CrimeCommandsBase.sendSuccess(player, invitee.getName().getString() + " has been invited.");
             return Command.SINGLE_SUCCESS;
@@ -331,7 +341,7 @@ public class TeamCommands {
 
             for (RegionTeamMember member : team.getMembers()) {
 
-                Player memberPlayer = player.getLevel().getPlayerByUUID(member.getID());
+                Player memberPlayer = player.level().getPlayerByUUID(member.getID());
 
                 if (memberPlayer != null) {
                     CrimeCommandsBase.sendSuccess(memberPlayer, player.getName().getString() + " has joined your team!");

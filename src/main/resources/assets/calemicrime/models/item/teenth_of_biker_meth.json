@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "calemicrime:items/teenth_of_biker_meth"
+    "layer0": "calemicrime:item/teenth_of_biker_meth"
   }
 }

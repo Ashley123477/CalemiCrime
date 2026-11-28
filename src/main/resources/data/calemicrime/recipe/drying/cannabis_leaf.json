@@ -1,0 +1,11 @@
+{
+  "type": "calemicrime:drying",
+  "ingredient": {
+    "item": "calemicrime:cannabis_leaf"
+  },
+  "result": {
+    "id": "calemicrime:dried_cannabis_leaf"
+  },
+  "duration": 1000,
+  "component_transfer": "cannabis"
+}

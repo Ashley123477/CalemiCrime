@@ -1,6 +1,6 @@
 package com.tm.calemicrime.item;
 
-import com.tm.calemicore.util.helper.ItemHelper;
+import com.tm.calemicrime.api.helper.ItemHelper;
 import com.tm.calemicrime.main.CalemiCrime;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -17,40 +17,39 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.minecraft.util.RandomSource;
 
-import java.util.Random;
 
 public abstract class ItemWashable extends Item {
 
     public ItemWashable() {
-        super(new Item.Properties().tab(CalemiCrime.TAB));
+        super(new Item.Properties());
     }
 
     public abstract LiquidBlock GetWashLiquid();
     public abstract ItemStack GetResult();
-    public abstract boolean consumeLiquid(Random rand);
+    public abstract boolean consumeLiquid(RandomSource rand);
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 
         ItemStack heldStack = player.getItemInHand(hand);
 
-        BlockHitResult blockHitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
-
         if (isLookingAtLiquid(level, player)) {
             player.startUsingItem(hand);
+            return InteractionResultHolder.consume(heldStack);
         }
 
         return InteractionResultHolder.pass(heldStack);
     }
 
     @Override
-    public void onUsingTick(ItemStack stack, LivingEntity livingEntity, int count) {
+    public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int count) {
 
         if (livingEntity instanceof Player player) {
 
-            if (!isLookingAtLiquid(player.getLevel(), player)) {
+            if (!isLookingAtLiquid(player.level(), player)) {
                 player.stopUsingItem();
             }
         }
@@ -59,11 +58,13 @@ public abstract class ItemWashable extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
 
-        if (livingEntity instanceof Player player) {
+        if (!level.isClientSide() && !stack.isEmpty() && livingEntity instanceof Player player) {
 
             BlockHitResult blockHitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
 
-            if (blockHitResult.getType() == HitResult.Type.BLOCK) {
+            // Zero-duration uses skip onUseTick. The required liquid must still be
+            // present at the authoritative completion boundary.
+            if (isWashTarget(level, player, blockHitResult)) {
 
                 BlockPos blockPos = blockHitResult.getBlockPos();
 
@@ -83,6 +84,10 @@ public abstract class ItemWashable extends Item {
 
         BlockHitResult blockHitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
 
+        return isWashTarget(level, player, blockHitResult);
+    }
+
+    private boolean isWashTarget(Level level, Player player, BlockHitResult blockHitResult) {
         if (player instanceof FakePlayer) {
             return false;
         }

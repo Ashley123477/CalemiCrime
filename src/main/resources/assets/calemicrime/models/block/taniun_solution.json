@@ -1,7 +1,6 @@
 {
-  "loader": "mantle:fluid_texture",
+  "parent": "neoforge:block/default",
   "textures": {
-    "still": "calemicrime:blocks/taniun_solution_still",
-    "flowing": "calemicrime:blocks/taniun_solution_flowing"
+    "particle": "calemicrime:block/taniun_solution_still"
   }
 }

@@ -1,0 +1,311 @@
+{
+  "id": "cannabis",
+  "title": "guide.calemicrime.category.cannabis",
+  "order": 10,
+  "entries": [
+    {
+      "id": "overview",
+      "title": "guide.calemicrime.entry.cannabis.overview",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "text": "overview",
+              "type": "heading"
+            },
+            {
+              "text": "Cannabis grows on ordinary farmland. Seeds and plants keep full genetics; harvested stock keeps named strain and a THC potency grade. Efficient genetics improve crop output, not potency or unit price.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Plant, grow and flower under sufficient light, then harvest with shears. Stationary Create deployers with shears may harvest too. Cannabis and coca cannot use the Industrial Grower; contraptions remain disabled.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Commercial potency bands: Standard 0–<16%, Selected 16–<20%, Superior 20–<25%, Elite 25–<30%, Exceptional 30–40%. Products retain the band, not an exact THC measurement.",
+              "type": "paragraph"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "growing",
+      "title": "guide.calemicrime.entry.cannabis.growing",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "text": "growing",
+              "type": "heading"
+            },
+            {
+              "text": "Stages: seedling, growing, mature, flowering, ready. A cycle takes growth steps + flowering steps + 3 transition steps. The candidate default is 60 loaded, lit seconds per step; the server config can change it.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Progress and partial step time persist through saves. Dark or unloaded plants pause. There is no online-player-count check and no elapsed offline harvest catch-up. Ready plants wait to be harvested.",
+              "type": "paragraph"
+            },
+            {
+              "text": "A plant occupies 2–4 sections above farmland: budget 3–5 blocks including soil. At planting, height is selected within the genetic range to fit available space; ceilings below the minimum still block maturity. Recovery retains its committed height. The smallest Bilbo room has three interior levels, fitting farmland plus two plant sections.",
+              "type": "paragraph"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "breeding",
+      "title": "guide.calemicrime.entry.cannabis.breeding",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "text": "breeding",
+              "type": "heading"
+            },
+            {
+              "text": "Nearby cross-pollination stays automatic. Two root blocks at the same height pair if horizontally adjacent and each is flowering or ready to harvest. Scan order is west, east, north, south; each organism can lock only one partner per growing cycle. Discovery chances are unchanged.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Leave at least one empty root position between lines to prevent accidental pairing. An unpaired ready plant stays eligible while waiting for a slower neighbour; leave it unharvested for an intended cross. A plant that already paired cannot try again with a replacement neighbour, even if discovery failed. /cannabis inspect shows stage, partner, commitment, remaining state and the one-block pairing range.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Pair outcomes are rolled once and saved on both plants. One planted organism eventually returns one seed. Immature removal gives a parent recovery seed with its locked offspring and unfinished flowering. Replant it to finish; it cannot pair or roll discovery again. No parent refund plus offspring is produced.",
+              "type": "paragraph"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strain_discovery",
+      "title": "guide.calemicrime.entry.cannabis.strain_discovery",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "text": "strain discovery",
+              "type": "heading"
+            },
+            {
+              "text": "A catalogue recipe performs one discovery roll for the pair. Success gives the discovered named strain to both siblings, with independent genomes inside that named strain's envelope.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Failure, or a cross without a recipe, gives each sibling its own parent's named identity with recombined, bounded traits. Flowering must finish before those offspring become usable seeds.",
+              "type": "paragraph"
+            },
+            {
+              "text": "New discoveries start a new breeder history. Strain level describes catalogue depth, not potency grade or commercial value. Rare discovery chances add research time; crop profitability still depends on yield, cycle time and space.",
+              "type": "paragraph"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "genetics",
+      "title": "guide.calemicrime.entry.cannabis.genetics",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "text": "genetics",
+              "type": "heading"
+            },
+            {
+              "text": "Each seed stores two alleles for THC, height, yield, growth and flowering. Recombination mixes parental alleles and rare one-step mutations can change them. All newly bred named offspring obey their named strain's envelope on every cross path.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Valid saved genomes are not casually rewritten on load. Existing out-of-envelope lines are grandfathered; their next offspring are clipped to the retained named identity's current bounds. Unknown identities remain explicit.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Breeder score is a separate comparison with the named line's baseline. It is not the product's THC grade or sale multiplier. Yield and faster cycles provide more output without upgrading unit potency.",
+              "type": "paragraph"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "genotype_phenotype",
+      "title": "guide.calemicrime.entry.cannabis.genotype_phenotype",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "text": "genotype phenotype",
+              "type": "heading"
+            },
+            {
+              "text": "The genotype is the stored allele pairs. The phenotype describes THC potential, yield, timing and height. Height is selected for the plant; one THC draw at harvest selects the whole harvest's commercial potency band.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Only the grade is retained on products, so do not interpret the tooltip as an exact laboratory THC reading. Identical strain, grade and provenance stack together; different grades and leaf byproducts remain separate.",
+              "type": "paragraph"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "title": "guide.calemicrime.entry.cannabis.quality",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Breeder score and commercial potency"
+            },
+            {
+              "type": "paragraph",
+              "text": "Seeds display a breeder score relative to their cultivar baseline. It measures productivity improvements, with a smaller THC contribution. It is a breeding aid, never a sale grade or price multiplier."
+            },
+            {
+              "type": "paragraph",
+              "text": "Commercial products use the THC band drawn once at harvest: Standard below 16%, Selected 16 to below 20%, Superior 20 to below 25%, Elite 25 to below 30%, Exceptional 30 to 40%. Faster growth and larger harvests cannot upgrade this potency grade."
+            },
+            {
+              "type": "paragraph",
+              "text": "Selective breeding stays within the named strain envelope. A cultivar whose THC envelope is below 30% cannot produce Exceptional potency simply by raising its yield. Breeder score labels and potency labels describe different measurements."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "consistency",
+      "title": "guide.calemicrime.entry.cannabis.consistency",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "Consistency and retained legacy lines"
+            },
+            {
+              "type": "paragraph",
+              "text": "Consistency is stored breeding provenance, separate from both the breeder score and commercial potency. Named catalogue cultivars use 100. Valid older genomes and their recorded consistency remain readable."
+            },
+            {
+              "type": "paragraph",
+              "text": "Current crosses produce named offspring: successful discovery follows its recipe; failed discovery retains a named parental identity; same-strain selection retains that strain. An unrelated cross does not automatically create a new unnamed hybrid. New offspring obey the retained or discovered strain envelope."
+            },
+            {
+              "type": "paragraph",
+              "text": "Legacy hybrid ancestry remains inspectable, but breeding history and consistency do not increase a buyer price or replace the actual THC band."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "selective_breeding",
+      "title": "guide.calemicrime.entry.cannabis.selective_breeding",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "text": "selective breeding",
+              "type": "heading"
+            },
+            {
+              "text": "Same-strain crosses without a discovery recipe retain that named identity and selectively inherit its traits. They preserve height span while staying within the strain envelope.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Selection can improve yield, time and THC separately. Breeder history and lineage are saved provenance; neither is a price multiplier. Both plants remain committed to their assigned seeds until flowering finishes.",
+              "type": "paragraph"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "named_strains",
+      "title": "guide.calemicrime.entry.cannabis.named_strains",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "text": "named strains",
+              "type": "heading"
+            },
+            {
+              "text": "The catalogue retains 110 named strains, 30 foundations and 80 discovery recipes. The displayed cannabis tier is a strain progression level, separate from the server's drug tiers.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Foundation seeds remain available from normal-server villager trades. This crime server may instead configure city NPC shops and hidden advanced seed samples. /cannabis give_seed <strain> creates a component-bearing seed for administrators; no locations or shop prices are automatically installed.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Failed crosses retain named parental identities. Existing procedural hybrid records remain readable as legacy lines; ordinary crossing no longer invents unnamed hybrids.",
+              "type": "paragraph"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lineage",
+      "title": "guide.calemicrime.entry.cannabis.lineage",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "text": "lineage",
+              "type": "heading"
+            },
+            {
+              "text": "Lineage records successful named discoveries and selective breeding history. A failed or no-recipe cross keeps its own parent's named identity and lineage; it does not merge an unnamed hybrid lineage.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Craft a Cannabis Field Guide from a book and green dye. Obtaining a seed reveals its name; completing flowering unlocks its canonical reference. A successful completed pair teaches only its actual breeding route. Progress belongs to your UUID on this server, never to the book. Shift shows your seed's actual traits; Ctrl+Shift and /cannabis inspect reveal only learned lineage routes. JEI shows acquired seeds and learned routes, and is optional.",
+              "type": "paragraph"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "processing",
+      "title": "guide.calemicrime.entry.cannabis.processing",
+      "pages": [
+        {
+          "blocks": [
+            {
+              "text": "processing",
+              "type": "heading"
+            },
+            {
+              "text": "Harvest ready plants with shears or a stationary deployer. Fresh buds carry the harvest's strain and potency grade. Dry them on a Drying Rack, then combine one dried bud and one bag: the native recipe preserves identity and consumes exactly one of each per craft.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Leaves remain a separately marked Standard byproduct. They can be dried on the Drying Rack but cannot become buds. Grind dried buds (Kush) using Create crushing wheels; strain, grade and provenance survive grinding. Make blunts in the crafting grid using grounds with matching identity.",
+              "type": "paragraph"
+            },
+            {
+              "text": "The staged KubeJS script removes the old fixed bagging, leaf-to-bud crushing, grinding and blunt outputs. Native bagging/blunt recipes preserve identity; Create crushing wheels grind buds. Existing brownie mixing remains a finished consumable route and brownies are not cannabis trading stock. Jade shows drying rack contents and remaining drying time.",
+              "type": "paragraph"
+            },
+            {
+              "text": "Legacy stored grades are retained and marked THC unverified. Ungraded legacy stock receives a conservative Standard legacy identity during native processing. No saved inventories or items are deleted.",
+              "type": "paragraph"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

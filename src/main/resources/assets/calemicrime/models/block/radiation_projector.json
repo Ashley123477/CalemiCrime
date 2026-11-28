@@ -1,7 +1,7 @@
 {
   "parent": "block/cube_column",
   "textures": {
-    "end": "calemieconomy:blocks/unit_side",
-    "side": "calemicrime:blocks/radiation_projector_side"
+    "end": "calemicrime:block/unit_side",
+    "side": "calemicrime:block/radiation_projector_side"
   }
 }

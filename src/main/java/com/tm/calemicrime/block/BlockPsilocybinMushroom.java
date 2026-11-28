@@ -8,21 +8,20 @@ import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Material;
-import net.minecraft.world.level.material.MaterialColor;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.util.RandomSource;
 
-import java.util.Random;
 
 public class BlockPsilocybinMushroom extends MushroomBlock {
 
     public BlockPsilocybinMushroom() {
-        super(BlockBehaviour.Properties.of(Material.PLANT, MaterialColor.COLOR_BROWN).noCollission().randomTicks().instabreak().sound(SoundType.GRASS).lightLevel((p) -> {return 1;}), () -> {return TreeFeatures.HUGE_BROWN_MUSHROOM;});
+        super(TreeFeatures.HUGE_BROWN_MUSHROOM, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).noCollission().randomTicks().instabreak().sound(SoundType.GRASS).lightLevel((p) -> 1));
     }
 
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 
-        if (random.nextInt(CCConfig.drugs.mushroomGrowTime.get()) == 0) {
+        if (random.nextInt(safeGrowthBound(CCConfig.drugs.mushroomGrowTime.get())) == 0) {
 
             int i = 5;
             int j = 4;
@@ -51,5 +50,9 @@ public class BlockPsilocybinMushroom extends MushroomBlock {
             }
         }
 
+    }
+
+    public static int safeGrowthBound(int configured) {
+        return Math.max(1, configured);
     }
 }

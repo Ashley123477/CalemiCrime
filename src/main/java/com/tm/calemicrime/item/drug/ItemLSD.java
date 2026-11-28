@@ -15,14 +15,14 @@ public class ItemLSD extends ItemDrug {
 
     @Override
     public int getDuration() {
-        return CCConfig.drugs.lsdEffectDuration.get() * 20;
+        return DrugTiming.secondsToTicks(CCConfig.drugs.lsdEffectDuration.get());
     }
 
     @Override
-    public List<MobEffectInstance> getEffects(int additiveDuration) {
+    public List<MobEffectInstance> getEffects(DrugUseContext context) {
         List<MobEffectInstance> effects = new ArrayList<>();
-        effects.add(new MobEffectInstance(InitMobEffects.LSD_HIGH.get(), getDuration() + additiveDuration));
-        effects.add(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,  getDuration() + additiveDuration, 1));
+        effects.add(new MobEffectInstance(InitMobEffects.LSD_HIGH, DrugTiming.addTicks(getDuration(), context.additiveDuration())));
+        effects.add(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, DrugTiming.addTicks(getDuration(), context.additiveDuration()), 1));
         return effects;
     }
 
